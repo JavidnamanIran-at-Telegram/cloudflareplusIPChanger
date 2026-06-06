@@ -1,0 +1,775 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CF Scanner + V2Ray Optimizer</title>
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;600;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #080e1a;
+  --surface: #0f1829;
+  --card: #131f33;
+  --border: #1e2f48;
+  --accent: #00e5a0;
+  --accent2: #3b82f6;
+  --accent-glow: rgba(0,229,160,0.15);
+  --text: #e2e8f0;
+  --text-sec: #7a90b0;
+  --muted: #3d5068;
+  --danger: #ef4444;
+  --success: #22c55e;
+  --warning: #f59e0b;
+  --font: 'Vazirmatn', sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font);background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden}
+
+/* background grid */
+body::before{
+  content:'';position:fixed;inset:0;
+  background-image:linear-gradient(rgba(0,229,160,0.02) 1px,transparent 1px),linear-gradient(90deg,rgba(0,229,160,0.02) 1px,transparent 1px);
+  background-size:40px 40px;pointer-events:none;z-index:0;
+}
+body::after{
+  content:'';position:fixed;inset:0;
+  background:radial-gradient(ellipse 700px 500px at 10% 10%,rgba(0,229,160,0.05),transparent),
+             radial-gradient(ellipse 600px 400px at 90% 90%,rgba(59,130,246,0.04),transparent);
+  pointer-events:none;z-index:0;
+}
+
+.wrap{position:relative;z-index:1;max-width:960px;margin:0 auto;padding:2.5rem 1rem 4rem}
+
+/* header */
+.hdr{margin-bottom:2rem}
+.hdr h1{font-size:1.9rem;font-weight:800;line-height:1.2}
+.hdr h1 .g{background:linear-gradient(90deg,var(--accent),var(--accent2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.hdr p{color:var(--text-sec);font-size:.875rem;margin-top:.4rem}
+.top-bar{height:2px;background:linear-gradient(90deg,transparent,var(--accent) 40%,var(--accent2) 60%,transparent);opacity:.4;margin:1.2rem 0 2rem;animation:pulse 3s ease-in-out infinite}
+@keyframes pulse{0%,100%{opacity:.2}50%{opacity:.5}}
+
+/* steps */
+.steps{display:flex;gap:0;margin-bottom:2rem;border:1px solid var(--border);border-radius:12px;overflow:hidden}
+.step-tab{flex:1;padding:.7rem .5rem;text-align:center;font-size:.8rem;font-weight:600;color:var(--muted);cursor:pointer;transition:all .2s;border-left:1px solid var(--border);position:relative}
+.step-tab:first-child{border-left:none}
+.step-tab .num{display:inline-block;width:20px;height:20px;border-radius:50%;border:1.5px solid currentColor;font-size:.7rem;line-height:18px;text-align:center;margin-left:.4rem}
+.step-tab.active{color:var(--accent);background:rgba(0,229,160,.07)}
+.step-tab.done{color:var(--success)}
+.step-tab.done .num{background:var(--success);border-color:var(--success);color:#000}
+
+/* cards */
+.card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:1.4rem;margin-bottom:1.2rem}
+.card-title{font-weight:700;font-size:.92rem;margin-bottom:1rem;display:flex;align-items:center;gap:.5rem}
+.card-title svg{opacity:.7}
+
+/* labels & inputs */
+label.lbl{display:block;font-size:.8rem;font-weight:600;color:var(--text-sec);margin-bottom:.4rem}
+textarea,input[type=text],input[type=number],select{
+  background:var(--surface);border:1px solid var(--border);color:var(--text);
+  border-radius:8px;font-family:var(--font);font-size:.82rem;
+  padding:.55rem .75rem;width:100%;transition:border-color .2s,box-shadow .2s;
+  direction:ltr;text-align:left;
+}
+textarea{resize:vertical;font-family:'Courier New',monospace}
+textarea:focus,input:focus,select:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-glow)}
+textarea::placeholder,input::placeholder{color:var(--muted);opacity:.8}
+
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:1.2rem}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:.8rem}
+
+/* range select */
+.range-wrap{display:flex;gap:.6rem;align-items:center}
+.range-wrap select{flex:1}
+
+/* buttons */
+.btn{display:inline-flex;align-items:center;gap:.4rem;border:none;border-radius:8px;font-family:var(--font);font-weight:700;font-size:.855rem;padding:.6rem 1.4rem;cursor:pointer;transition:all .2s}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.btn-primary{background:var(--accent);color:#060d14}
+.btn-primary:hover:not(:disabled){background:#00c98b;transform:translateY(-1px);box-shadow:0 4px 20px var(--accent-glow)}
+.btn-ghost{background:transparent;color:var(--text-sec);border:1px solid var(--border)}
+.btn-ghost:hover:not(:disabled){border-color:var(--accent);color:var(--accent)}
+.btn-danger{background:rgba(239,68,68,.1);color:var(--danger);border:1px solid rgba(239,68,68,.25)}
+.btn-danger:hover:not(:disabled){background:rgba(239,68,68,.2)}
+.btn-blue{background:rgba(59,130,246,.12);color:var(--accent2);border:1px solid rgba(59,130,246,.25)}
+.btn-blue:hover:not(:disabled){background:rgba(59,130,246,.2)}
+
+.actions{display:flex;gap:.6rem;flex-wrap:wrap;align-items:center}
+
+/* progress */
+.prog-wrap{margin-top:1rem}
+.prog-bar{width:100%;height:4px;background:var(--border);border-radius:2px;overflow:hidden}
+.prog-fill{height:100%;background:linear-gradient(90deg,var(--accent),var(--accent2));border-radius:2px;transition:width .25s ease;width:0%}
+.prog-stats{display:flex;justify-content:space-between;margin-top:.4rem;font-size:.75rem;color:var(--muted)}
+
+/* live output */
+.live{max-height:160px;overflow-y:auto;margin-top:.8rem;font-size:.74rem;font-family:'Courier New',monospace;direction:ltr;text-align:left;scrollbar-width:thin;scrollbar-color:var(--border) transparent}
+.live .ok{color:var(--success)}
+.live .fail{color:var(--muted)}
+.live .best{color:var(--accent);font-weight:bold}
+
+/* results table */
+.ip-table{width:100%;border-collapse:collapse;font-size:.8rem;margin-top:.6rem}
+.ip-table th{text-align:left;padding:.5rem .7rem;color:var(--text-sec);border-bottom:1px solid var(--border);font-weight:600;font-size:.75rem}
+.ip-table td{padding:.45rem .7rem;border-bottom:1px solid rgba(30,47,72,.6)}
+.ip-table tr:hover td{background:rgba(0,229,160,.03)}
+.badge{display:inline-block;padding:.15rem .5rem;border-radius:4px;font-size:.7rem;font-weight:600}
+.badge-gold{background:rgba(245,158,11,.15);color:var(--warning)}
+.badge-green{background:rgba(34,197,94,.12);color:var(--success)}
+.badge-gray{background:rgba(100,116,139,.12);color:var(--text-sec)}
+
+/* section toggle */
+.adv-toggle{font-size:.78rem;color:var(--muted);cursor:pointer;display:inline-flex;align-items:center;gap:.3rem;user-select:none;transition:color .2s}
+.adv-toggle:hover{color:var(--accent)}
+.adv-panel{display:none;margin-top:1rem;padding-top:1rem;border-top:1px solid var(--border)}
+.adv-panel.open{display:block}
+.adv-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:.7rem;font-size:.82rem;color:var(--text-sec)}
+.adv-row input[type=number]{width:90px;text-align:center}
+
+/* chip pills for best IPs */
+.ip-chips{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:.6rem}
+.chip{background:rgba(0,229,160,.08);border:1px solid rgba(0,229,160,.2);color:var(--accent);border-radius:6px;padding:.25rem .65rem;font-size:.76rem;font-family:'Courier New',monospace;cursor:pointer;transition:all .15s;user-select:all}
+.chip:hover{background:rgba(0,229,160,.15)}
+.chip.selected{background:rgba(0,229,160,.22);border-color:var(--accent)}
+
+/* validation error */
+.v-err{font-size:.76rem;color:var(--danger);margin-top:.3rem;display:none}
+.v-err.show{display:block}
+
+/* toast */
+.toast-box{position:fixed;top:1rem;left:50%;transform:translateX(-50%);z-index:9999;display:flex;flex-direction:column;gap:.4rem;pointer-events:none;align-items:center}
+.toast-i{background:var(--card);border:1px solid var(--border);color:var(--text);padding:.6rem 1.3rem;border-radius:8px;font-size:.82rem;box-shadow:0 8px 32px rgba(0,0,0,.5);animation:tIn .25s ease,tOut .3s ease 2.8s forwards;font-family:var(--font)}
+.toast-i.ok{border-color:var(--success)}
+.toast-i.err{border-color:var(--danger)}
+.toast-i.wrn{border-color:var(--warning)}
+@keyframes tIn{from{opacity:0;transform:translateY(-10px)}to{opacity:1;transform:translateY(0)}}
+@keyframes tOut{to{opacity:0;transform:translateY(-8px)}}
+
+/* section separator */
+.sep{height:1px;background:linear-gradient(90deg,transparent,var(--border),transparent);margin:1.4rem 0}
+
+/* copy row */
+.copy-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:.5rem}
+.copy-row .lbl{margin:0}
+
+@media(max-width:680px){
+  .grid2,.grid3{grid-template-columns:1fr}
+  .hdr h1{font-size:1.4rem}
+  .steps{flex-direction:column}
+  .step-tab{border-left:none;border-top:1px solid var(--border)}
+  .step-tab:first-child{border-top:none}
+}
+</style>
+</head>
+<body>
+<div class="toast-box" id="toastBox"></div>
+
+<div class="wrap">
+  <div class="hdr">
+    <h1>☁️ <span class="g">Cloudflare Scanner</span> + V2Ray Optimizer</h1>
+    <p>اسکن خودکار IP های سریع Cloudflare و جایگزینی در کانفیگ V2Ray</p>
+  </div>
+  <div class="top-bar"></div>
+
+  <div class="steps">
+    <div class="step-tab active" id="tab1" onclick="goStep(1)"><span class="num">1</span> اسکن IP</div>
+    <div class="step-tab" id="tab2" onclick="goStep(2)"><span class="num">2</span> انتخاب بهترین‌ها</div>
+    <div class="step-tab" id="tab3" onclick="goStep(3)"><span class="num">3</span> جایگزینی کانفیگ</div>
+  </div>
+
+  <div id="step1">
+    <div class="card">
+      <div class="card-title">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M2 12h3m14 0h3M12 2v3m0 14v3"/></svg>
+        منبع IP
+      </div>
+      <div style="margin-bottom:.9rem">
+        <label class="lbl">روش انتخاب رنج</label>
+        <div style="display:flex;gap:.8rem;flex-wrap:wrap">
+          <label style="display:flex;align-items:center;gap:.35rem;font-size:.84rem;cursor:pointer">
+            <input type="radio" name="srcMode" value="auto" checked onchange="onModeChange()"> دریافت خودکار از Cloudflare
+          </label>
+          <label style="display:flex;align-items:center;gap:.35rem;font-size:.84rem;cursor:pointer">
+            <input type="radio" name="srcMode" value="manual" onchange="onModeChange()"> وارد کردن دستی CIDR
+          </label>
+        </div>
+      </div>
+
+      <div id="autoSrc">
+        <label class="lbl">رنج IP Cloudflare</label>
+        <div class="range-wrap">
+          <select id="rangeSelect"><option value="">در حال بارگذاری...</option></select>
+          <button class="btn btn-ghost" onclick="fetchRanges()" style="white-space:nowrap">🔄 بروزرسانی</button>
+        </div>
+        <div style="margin-top:.5rem;font-size:.75rem;color:var(--muted)">یا چند رنج را یکجا بررسی کنید:</div>
+        <label style="display:flex;align-items:center;gap:.4rem;font-size:.8rem;margin-top:.3rem;cursor:pointer">
+          <input type="checkbox" id="allRanges"> همه رنج‌های Cloudflare را اسکن کن (کندتر)
+        </label>
+      </div>
+
+      <div id="manualSrc" style="display:none">
+        <label class="lbl">CIDR دلخواه (مثال: 104.16.0.0/13)</label>
+        <input type="text" id="cidrInput" placeholder="104.16.0.0/13" style="direction:ltr">
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
+        تنظیمات اسکن
+      </div>
+      <div class="grid3">
+        <div>
+          <label class="lbl">پورت</label>
+          <input type="number" id="scanPort" value="443" min="1" max="65535">
+        </div>
+        <div>
+          <label class="lbl">تایم‌اوت (ms)</label>
+          <input type="number" id="scanTimeout" value="2000" min="300" max="10000" step="100">
+        </div>
+        <div>
+          <label class="lbl">حداکثر IP از هر رنج</label>
+          <input type="number" id="maxPerRange" value="200" min="10" max="1000" step="10">
+        </div>
+      </div>
+      <div style="margin-top:.8rem">
+        <label class="lbl">همزمانی تست</label>
+        <input type="range" id="concRange" min="5" max="50" value="20" style="width:100%;background:transparent;accent-color:var(--accent)">
+        <div style="font-size:.75rem;color:var(--muted);margin-top:.2rem">همزمان <span id="concVal">20</span> اتصال</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="actions">
+        <button class="btn btn-primary" id="btnScan" onclick="startScan()">▶ شروع اسکن</button>
+        <button class="btn btn-danger" id="btnStop" onclick="stopScan()" style="display:none">⏹ توقف</button>
+        <span style="font-size:.78rem;color:var(--muted)" id="scanStatus">آماده</span>
+      </div>
+
+      <div class="prog-wrap" id="progWrap" style="display:none">
+        <div class="prog-bar"><div class="prog-fill" id="progFill"></div></div>
+        <div class="prog-stats">
+          <span id="progTxt">در حال اسکن...</span>
+          <span id="progCnt">0/0</span>
+        </div>
+        <div class="live" id="liveOut"></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="step2" style="display:none">
+    <div class="card">
+      <div class="card-title">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+        بهترین IP ها (مرتب‌شده بر اساس تأخیر)
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:.7rem;flex-wrap:wrap;gap:.5rem">
+        <div style="font-size:.8rem;color:var(--text-sec)">
+          تعداد IP برای انتقال به مرحله بعد:
+          <input type="number" id="topCount" value="10" min="1" max="50" style="width:60px;display:inline;margin-right:.3rem">
+        </div>
+        <div class="actions">
+          <button class="btn btn-ghost" onclick="copyBestIPs()">📋 کپی IP ها</button>
+          <button class="btn btn-primary" onclick="goStep(3)">ادامه → جایگزینی کانفیگ</button>
+        </div>
+      </div>
+
+      <div id="resultsTable">
+        <div style="text-align:center;color:var(--muted);padding:2rem;font-size:.85rem">ابتدا اسکن را اجرا کنید</div>
+      </div>
+    </div>
+  </div>
+
+  <div id="step3" style="display:none">
+    <div class="card">
+      <div class="card-title">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+        کانفیگ پایه
+      </div>
+      <label class="lbl">کانفیگ V2Ray خود را وارد کنید (vless / vmess / trojan / ss)</label>
+      <textarea id="cfgIn" rows="3" placeholder="vless://uuid@host:443?type=ws&security=tls#name"></textarea>
+      <div class="v-err" id="cfgErr">لطفاً یک کانفیگ معتبر وارد کنید</div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8m-4-4v4"/></svg>
+        IP های مورد استفاده
+      </div>
+      <label class="lbl">IP هایی که در کانفیگ جایگزین می‌شوند</label>
+      <textarea id="ipIn" rows="5" placeholder="IP ها از مرحله ۲ خودکار پر می‌شوند&#10;یا دستی وارد کنید"></textarea>
+      <div class="v-err" id="ipErr">لطفاً حداقل یک IP وارد کنید</div>
+
+      <div style="margin-top:.8rem">
+        <span class="adv-toggle" onclick="this.nextElementSibling.classList.toggle('open')">⚙ تنظیمات پیشرفته</span>
+        <div class="adv-panel">
+          <div class="adv-row">
+            <label>تایم‌اوت پینگ (ms)</label>
+            <input type="number" id="sTimeout" value="3000" min="500" max="15000" step="500">
+          </div>
+          <div class="adv-row">
+            <label>تعداد همزمان تست</label>
+            <input type="number" id="sConc" value="8" min="1" max="30">
+          </div>
+          <div class="adv-row" style="align-items:flex-start;flex-direction:column;gap:.4rem">
+            <label>فقط N تا بهترین در خروجی</label>
+            <input type="number" id="sTop" value="10" min="1" max="100" style="width:90px">
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="actions">
+        <button class="btn btn-primary" id="btnOpt" onclick="startOptimize()">⚡ بهینه‌سازی و جایگزینی</button>
+        <button class="btn btn-danger" id="btnOptStop" onclick="stopOptimize()" style="display:none">⏹ لغو</button>
+      </div>
+
+      <div class="prog-wrap" id="optProgWrap" style="display:none;margin-top:1rem">
+        <div class="prog-bar"><div class="prog-fill" id="optProgFill"></div></div>
+        <div class="prog-stats">
+          <span id="optProgTxt">در حال بررسی...</span>
+          <span id="optProgCnt">0/0</span>
+        </div>
+        <div class="live" id="optLive"></div>
+      </div>
+    </div>
+
+    <div class="card" id="outCard" style="display:none">
+      <div class="copy-row">
+        <label class="lbl" style="margin:0">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align:middle;margin-left:.3rem"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+          کانفیگ‌های بهینه‌شده
+        </label>
+        <div class="actions">
+          <span id="outCnt" style="font-size:.78rem;color:var(--accent);font-weight:600"></span>
+          <button class="btn btn-ghost" onclick="copyClean()">📋 کپی کانفیگ‌ها</button>
+          <button class="btn btn-ghost" onclick="copyWithPing()">📊 کپی با پینگ</button>
+        </div>
+      </div>
+      <textarea id="resOut" rows="12" readonly style="margin-top:.4rem"></textarea>
+    </div>
+  </div>
+
+</div><script>
+/* ══════════════════════════════════════
+   داده‌های پایه
+══════════════════════════════════════ */
+const CF_RANGES_FALLBACK = [
+  "173.245.48.0/20","103.21.244.0/22","103.22.200.0/22","103.31.4.0/22",
+  "141.101.64.0/18","108.162.192.0/18","190.93.240.0/20","188.114.96.0/20",
+  "197.234.240.0/22","198.41.128.0/17","162.158.0.0/15","104.16.0.0/13",
+  "104.24.0.0/14","172.64.0.0/13","131.0.72.0/22"
+];
+
+let cfRanges = [...CF_RANGES_FALLBACK];
+let scanResults = [];   // [{ip, ping}] همه نتایج اسکن
+let scanAborted = false;
+let optChecker = null;
+let lastOptResults = [];
+
+/* ══════════════════════════════════════
+   ناوبری مراحل
+══════════════════════════════════════ */
+function goStep(n) {
+  [1,2,3].forEach(i => {
+    document.getElementById('step'+i).style.display = i===n ? '' : 'none';
+    const t = document.getElementById('tab'+i);
+    t.classList.toggle('active', i===n);
+  });
+  if (n===2) renderResults();
+  if (n===3) fillIPsFromResults();
+}
+
+/* ══════════════════════════════════════
+   دریافت رنج‌های Cloudflare
+══════════════════════════════════════ */
+async function fetchRanges() {
+  const sel = document.getElementById('rangeSelect');
+  sel.innerHTML = '<option>در حال دریافت...</option>';
+  try {
+    const r = await fetch('https://www.cloudflare.com/ips-v4', {cache:'no-store'});
+    if (!r.ok) throw new Error();
+    const txt = await r.text();
+    cfRanges = txt.split('\n').map(l=>l.trim()).filter(Boolean);
+    toast('✅ ' + cfRanges.length + ' رنج بارگذاری شد', 'ok');
+  } catch {
+    cfRanges = [...CF_RANGES_FALLBACK];
+    toast('لیست پیش‌فرض استفاده شد', 'wrn');
+  }
+  sel.innerHTML = cfRanges.map(r=>`<option value="${r}">${r}</option>`).join('');
+}
+
+/* ══════════════════════════════════════
+   تولید IP از CIDR
+══════════════════════════════════════ */
+function cidrToIPs(cidr, max) {
+  try {
+    const [base, bits] = cidr.split('/');
+    const mask = ~((1 << (32 - parseInt(bits))) - 1);
+    const start = ipToInt(base) & mask;
+    const count = Math.min(max, (1 << (32 - parseInt(bits))) - 2);
+    const ips = [];
+    for (let i = 1; i <= count; i++) ips.push(intToIp(start + i));
+    return ips;
+  } catch { return []; }
+}
+
+function ipToInt(ip) {
+  return ip.split('.').reduce((acc, oct) => (acc << 8) + parseInt(oct), 0) >>> 0;
+}
+function intToIp(n) {
+  return [(n>>>24)&255,(n>>>16)&255,(n>>>8)&255,n&255].join('.');
+}
+
+/* ══════════════════════════════════════
+   اسکن TCP از مرورگر (fetch no-cors)
+══════════════════════════════════════ */
+async function pingIP(ip, port, timeout) {
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), timeout);
+  const t0 = performance.now();
+  try {
+    await fetch(`https://${ip}:${port}/`, {
+      mode: 'no-cors', signal: ctrl.signal, cache: 'no-store'
+    });
+    clearTimeout(timer);
+    return Math.round(performance.now() - t0);
+  } catch(e) {
+    clearTimeout(timer);
+    // اگر خطای شبکه (نه timeout) باشد IP پاسخ داده
+    if (e.name !== 'AbortError') return Math.round(performance.now() - t0);
+    return null;
+  }
+}
+
+async function startScan() {
+  scanAborted = false;
+  scanResults = [];
+  document.getElementById('liveOut').innerHTML = '';
+  document.getElementById('progFill').style.width = '0%';
+  document.getElementById('progWrap').style.display = '';
+  document.getElementById('btnScan').style.display = 'none';
+  document.getElementById('btnStop').style.display = '';
+  document.getElementById('scanStatus').textContent = '🔄 در حال اسکن...';
+
+  const mode = document.querySelector('input[name=srcMode]:checked').value;
+  const port = parseInt(document.getElementById('scanPort').value) || 443;
+  const timeout = parseInt(document.getElementById('scanTimeout').value) || 2000;
+  const maxPer = parseInt(document.getElementById('maxPerRange').value) || 200;
+  const conc = parseInt(document.getElementById('concRange').value) || 20;
+
+  let ranges = [];
+  if (mode === 'manual') {
+    const c = document.getElementById('cidrInput').value.trim();
+    if (!c) { toast('CIDR را وارد کنید', 'err'); resetScanUI(); return; }
+    ranges = [c];
+  } else if (document.getElementById('allRanges').checked) {
+    ranges = [...cfRanges];
+  } else {
+    const sel = document.getElementById('rangeSelect').value;
+    if (!sel) { toast('یک رنج انتخاب کنید', 'err'); resetScanUI(); return; }
+    ranges = [sel];
+  }
+
+  let allIPs = [];
+  for (const r of ranges) allIPs = allIPs.concat(cidrToIPs(r, maxPer));
+  // shuffle برای پوشش بهتر
+  allIPs = allIPs.sort(() => Math.random() - .5);
+
+  const total = allIPs.length;
+  if (!total) { toast('هیچ IP ای تولید نشد', 'err'); resetScanUI(); return; }
+
+  document.getElementById('progCnt').textContent = `0/${total}`;
+  let done = 0;
+  const live = document.getElementById('liveOut');
+
+  const queue = [...allIPs];
+  const workers = Array.from({length: conc}, async () => {
+    while (queue.length && !scanAborted) {
+      const ip = queue.shift();
+      const ping = await pingIP(ip, port, timeout);
+      done++;
+      const pct = Math.round(done/total*100);
+      document.getElementById('progFill').style.width = pct+'%';
+      document.getElementById('progCnt').textContent = `${done}/${total}`;
+      document.getElementById('progTxt').textContent = `اسکن ${done}/${total} (${scanResults.length} پیدا شد)`;
+
+      if (ping !== null) {
+        scanResults.push({ip, ping});
+        const d = document.createElement('div');
+        d.className = ping < 300 ? 'best' : 'ok';
+        d.textContent = `${ip} → ${ping}ms`;
+        live.appendChild(d);
+        live.scrollTop = live.scrollHeight;
+      }
+    }
+  });
+
+  await Promise.all(workers);
+  resetScanUI();
+
+  if (scanAborted) {
+    document.getElementById('scanStatus').textContent = '⏸ متوقف شد';
+    toast('اسکن متوقف شد — ' + scanResults.length + ' IP یافت شد', 'wrn');
+  } else {
+    document.getElementById('scanStatus').textContent = `✅ ${scanResults.length} IP یافت شد`;
+    toast(`اسکن تمام شد: ${scanResults.length} IP پاسخ داد`, 'ok');
+    // اگر نتیجه داشت برو مرحله ۲
+    if (scanResults.length > 0) {
+      document.getElementById('tab2').classList.add('done');
+      setTimeout(() => goStep(2), 600);
+    }
+  }
+}
+
+function stopScan() { scanAborted = true; }
+
+function resetScanUI() {
+  document.getElementById('btnScan').style.display = '';
+  document.getElementById('btnStop').style.display = 'none';
+}
+
+/* ══════════════════════════════════════
+   نمایش نتایج مرحله ۲
+══════════════════════════════════════ */
+function renderResults() {
+  const container = document.getElementById('resultsTable');
+  if (!scanResults.length) {
+    container.innerHTML = '<div style="text-align:center;color:var(--muted);padding:2rem;font-size:.85rem">ابتدا اسکن را اجرا کنید</div>';
+    return;
+  }
+  const sorted = [...scanResults].sort((a,b) => a.ping - b.ping);
+  const top = parseInt(document.getElementById('topCount').value) || 10;
+
+  let html = `<table class="ip-table">
+    <thead><tr><th>#</th><th>IP</th><th>تأخیر</th><th>وضعیت</th></tr></thead><tbody>`;
+
+  sorted.forEach((r, i) => {
+    let badge = '';
+    if (i < 3) badge = `<span class="badge badge-gold">🥇 برتر</span>`;
+    else if (i < top) badge = `<span class="badge badge-green">✓ انتخاب</span>`;
+    else badge = `<span class="badge badge-gray">رزرو</span>`;
+
+    const bar = Math.min(100, Math.round(r.ping / 20));
+    html += `<tr>
+      <td style="color:var(--muted)">${i+1}</td>
+      <td style="font-family:'Courier New',monospace;direction:ltr">${r.ip}</td>
+      <td>
+        <div style="display:flex;align-items:center;gap:.5rem">
+          <span style="font-family:'Courier New',monospace;color:${r.ping<200?'var(--success)':r.ping<500?'var(--warning)':'var(--danger)'}">${r.ping}ms</span>
+          <div style="width:60px;height:4px;background:var(--border);border-radius:2px;overflow:hidden">
+            <div style="width:${bar}%;height:100%;background:${r.ping<200?'var(--success)':r.ping<500?'var(--warning)':'var(--danger)'};border-radius:2px"></div>
+          </div>
+        </div>
+      </td>
+      <td>${badge}</td>
+    </tr>`;
+  });
+  html += '</tbody></table>';
+  container.innerHTML = html;
+}
+
+function copyBestIPs() {
+  const sorted = [...scanResults].sort((a,b) => a.ping - b.ping);
+  const top = parseInt(document.getElementById('topCount').value) || 10;
+  const text = sorted.slice(0, top).map(r => r.ip).join('\n');
+  copyText(text);
+}
+
+function fillIPsFromResults() {
+  if (!scanResults.length) return;
+  const sorted = [...scanResults].sort((a,b) => a.ping - b.ping);
+  const top = parseInt(document.getElementById('topCount')?.value) || 10;
+  document.getElementById('ipIn').value = sorted.slice(0, top).map(r => r.ip).join('\n');
+}
+
+/* ══════════════════════════════════════
+   بهینه‌سازی کانفیگ (مرحله ۳)
+══════════════════════════════════════ */
+const PROTOCOLS = ['vless://','vmess://','trojan://','ss://','hysteria2://','hy2://'];
+
+function replaceHost(config, newHost) {
+  const t = config.trim();
+  if (t.startsWith('vmess://')) {
+    try {
+      const obj = JSON.parse(atob(t.slice(8)));
+      obj.add = newHost;
+      return 'vmess://' + btoa(JSON.stringify(obj));
+    } catch {}
+  }
+  return t.replace(/@(\[[^\]]+\]|[^:]+):/, `@${newHost}:`);
+}
+
+function tagPing(config, ping) {
+  const suffix = ` [${ping}ms]`;
+  const hash = config.lastIndexOf('#');
+  if (hash !== -1) {
+    try {
+      const name = decodeURIComponent(config.slice(hash+1));
+      return config.slice(0, hash+1) + encodeURIComponent(name + suffix);
+    } catch { return config + encodeURIComponent(suffix); }
+  }
+  return config + '#' + encodeURIComponent(suffix.trim());
+}
+
+/* اصلاح شده برای تطابق با منطق اسکن */
+class LatencyChecker {
+  constructor(timeout) { this.timeout = timeout; this.aborted = false; }
+  abort() { this.aborted = true; }
+  async ping(ip) {
+    if (this.aborted) return {ip, ping: Infinity};
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), this.timeout);
+    const t0 = performance.now();
+    const port = document.getElementById('scanPort').value || 443;
+    try {
+      await fetch(`https://${ip}:${port}/`, {mode:'no-cors', signal:ctrl.signal, cache:'no-store'});
+      clearTimeout(timer);
+      return {ip, ping: Math.round(performance.now() - t0)};
+    } catch(e) {
+      clearTimeout(timer);
+      if (e.name !== 'AbortError') return {ip, ping: Math.round(performance.now() - t0)};
+      return {ip, ping: Infinity};
+    }
+  }
+  async runAll(ips, concurrency, onProgress) {
+    const results = []; const queue = [...ips]; let done = 0; const total = ips.length;
+    const worker = async () => {
+      while (queue.length && !this.aborted) {
+        const ip = queue.shift();
+        const r = await this.ping(ip);
+        results.push(r); done++;
+        onProgress?.(done, total, r);
+      }
+    };
+    await Promise.all(Array.from({length: Math.min(concurrency, total)}, worker));
+    return this.aborted ? null : results;
+  }
+}
+
+async function startOptimize() {
+  const cfgVal = document.getElementById('cfgIn').value.trim();
+  const ipVal  = document.getElementById('ipIn').value.trim();
+  document.getElementById('cfgErr').classList.remove('show');
+  document.getElementById('ipErr').classList.remove('show');
+  if (!cfgVal) { document.getElementById('cfgErr').classList.add('show'); return; }
+  if (!ipVal)  { document.getElementById('ipErr').classList.add('show'); return; }
+
+  const baseConfig = cfgVal.split('\n')[0].trim();
+  const ips = ipVal.split(/[\s\n]+/).filter(h => /^[\w.\-]+$/.test(h));
+  if (!ips.length) {
+    document.getElementById('ipErr').textContent = 'هیچ IP معتبری یافت نشد';
+    document.getElementById('ipErr').classList.add('show');
+    return;
+  }
+  if (!PROTOCOLS.some(p => baseConfig.startsWith(p)))
+    toast('فرمت کانفیگ شناخته نشده — ممکن است خروجی نادرست باشد', 'wrn');
+
+  const timeout = Math.max(500, parseInt(document.getElementById('sTimeout').value) || 3000);
+  const conc    = Math.max(1, Math.min(30, parseInt(document.getElementById('sConc').value) || 8));
+  const topN    = Math.max(1, parseInt(document.getElementById('sTop').value) || 10);
+
+  document.getElementById('btnOpt').disabled = true;
+  document.getElementById('btnOptStop').style.display = '';
+  document.getElementById('optProgWrap').style.display = '';
+  document.getElementById('outCard').style.display = 'none';
+  document.getElementById('optLive').innerHTML = '';
+  lastOptResults = [];
+
+  optChecker = new LatencyChecker(timeout);
+  const results = await optChecker.runAll(ips, conc, (done, total, r) => {
+    const pct = Math.round(done/total*100);
+    document.getElementById('optProgFill').style.width = pct+'%';
+    document.getElementById('optProgCnt').textContent = `${done}/${total}`;
+    const live = document.getElementById('optLive');
+    const d = document.createElement('div');
+    if (r.ping < Infinity) { d.className='ok'; d.textContent=`${r.ip} → ${r.ping}ms`; }
+    else { d.className='fail'; d.textContent=`${r.ip} → timeout`; }
+    live.appendChild(d); live.scrollTop = live.scrollHeight;
+  });
+
+  document.getElementById('btnOpt').disabled = false;
+  document.getElementById('btnOptStop').style.display = 'none';
+
+  if (!results) { document.getElementById('optProgTxt').textContent='لغو شد'; toast('لغو شد','wrn'); return; }
+
+  const valid = results.filter(r => r.ping < Infinity).sort((a,b) => a.ping - b.ping).slice(0, topN);
+  if (!valid.length) { toast('هیچ IP ای پاسخ نداد','err'); return; }
+
+  lastOptResults = valid.map(r => {
+    let cfg = replaceHost(baseConfig, r.ip);
+    cfg = tagPing(cfg, r.ping);
+    return {config: cfg, ip: r.ip, ping: r.ping};
+  });
+
+  document.getElementById('resOut').value = lastOptResults.map(r => r.config).join('\n');
+  document.getElementById('outCnt').textContent = `${valid.length} کانفیگ`;
+  document.getElementById('optProgTxt').textContent = `✅ ${valid.length} کانفیگ از ${ips.length} آی‌پی ساخته شد`;
+  document.getElementById('outCard').style.display = '';
+  document.getElementById('tab3').classList.add('done');
+  toast(`${valid.length} کانفیگ بهینه ساخته شد`, 'ok');
+}
+
+function stopOptimize() { if (optChecker) optChecker.abort(); }
+
+function copyClean() {
+  if (!lastOptResults.length) { toast('موردی نیست','wrn'); return; }
+  const text = lastOptResults.map(r => {
+    let c = r.config;
+    try {
+      const tag = ` [${r.ping}ms]`;
+      const hash = c.lastIndexOf('#');
+      if (hash !== -1) {
+        const name = decodeURIComponent(c.slice(hash+1)).replace(tag,'');
+        c = c.slice(0, hash+1) + encodeURIComponent(name);
+      }
+    } catch {}
+    return c;
+  }).join('\n');
+  copyText(text);
+}
+
+function copyWithPing() {
+  if (!lastOptResults.length) { toast('موردی نیست','wrn'); return; }
+  copyText(lastOptResults.map(r => r.config).join('\n'));
+}
+
+/* ══════════════════════════════════════
+   ابزارها
+══════════════════════════════════════ */
+function copyText(text) {
+  navigator.clipboard.writeText(text).then(()=>toast('کپی شد','ok')).catch(()=>{
+    const ta = document.getElementById('resOut');
+    ta.value = text; ta.select(); document.execCommand('copy'); toast('کپی شد','ok');
+  });
+}
+
+function toast(msg, type='ok') {
+  const box = document.getElementById('toastBox');
+  const el = document.createElement('div');
+  el.className = `toast-i ${type}`; el.textContent = msg;
+  box.appendChild(el); setTimeout(() => el.remove(), 3200);
+}
+
+function onModeChange() {
+  const mode = document.querySelector('input[name=srcMode]:checked').value;
+  document.getElementById('autoSrc').style.display = mode==='auto' ? '' : 'none';
+  document.getElementById('manualSrc').style.display = mode==='manual' ? '' : 'none';
+}
+
+/* slider label */
+document.getElementById('concRange').addEventListener('input', e => {
+  document.getElementById('concVal').textContent = e.target.value;
+});
+
+/* init */
+fetchRanges();
+document.addEventListener('keydown', e => {
+  if ((e.ctrlKey||e.metaKey) && e.key==='Enter') {
+    const step3 = document.getElementById('step3');
+    if (step3.style.display !== 'none') startOptimize();
+  }
+});
+</script>
+</body>
+</html>
